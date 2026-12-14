@@ -8,8 +8,8 @@ license-files = ["LICENSE"]
 requires-python = ">=3.10"
 dependencies = [
     "httpx",
-    "pycryptodome>=4.6.0",
-    "cryptography>=50.0.2",
+    "pycryptodome>=4.7.0",
+    "cryptography>=51.0.1",
     "pyyaml>=6.0.4",
 ]
 
@@ -28,7 +28,7 @@ web = [
 dev = [
     "pytest>=9.2.0",
     "pytest-asyncio>=1.5.0",
-    "ruff>=0.17.6",
+    "ruff>=0.17.7",
 ]
 
 [project.scripts]
