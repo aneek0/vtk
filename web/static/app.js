@@ -1,5 +1,6 @@
 /* ── helpers ── */
 function esc(s){return(''+(s||'')).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function escUrl(s){return esc(s).replace(/"/g,'&quot;').replace(/'/g,'&#39;')}
 
 async function apiGet(url){
   var r=await fetch(url),d=await r.json();
@@ -45,8 +46,15 @@ function showResult(id,content,success,isHtml){
   if(isHtml) el.innerHTML=content;
   else el.textContent=content;
   el.className='result-content '+(success?'success':'error');
+  el.setAttribute('role',success?'status':'alert');
   box.classList.add('visible','fade-in');
-}
+ }
+
+ /* delegated copy for generated buttons (raw URL stored percent-encoded) */
+ document.addEventListener('click',function(e){
+  var b=e.target.closest?e.target.closest('.copy-btn[data-url]'):null;
+  if(b) copyText(decodeURIComponent(b.dataset.url),b);
+ });
 
 /* ── busy state on the triggering button ── */
 function setBusy(btn,on){
@@ -63,13 +71,17 @@ function setBusy(btn,on){
   document.addEventListener('DOMContentLoaded',function(){
     var btn=document.getElementById('themeToggle');
     if(!btn) return;
-    btn.textContent=t==='light'?'\u263E':'\u2600';
+    function syncIcon(){var l=document.documentElement.getAttribute('data-theme')==='light';
+      var s=btn.querySelector('.mi-sun'),m=btn.querySelector('.mi-moon');
+      if(s) s.style.display=l?'none':'';
+      if(m) m.style.display=l?'':'none';}
+    syncIcon();
     btn.addEventListener('click',function(){
       var cur=document.documentElement.getAttribute('data-theme');
       var next=cur==='light'?'dark':'light';
       document.documentElement.setAttribute('data-theme',next);
       localStorage.setItem('vtk-theme',next);
-      btn.textContent=next==='light'?'\u263E':'\u2600';
+      syncIcon();
     });
   });
 })();
@@ -181,6 +193,16 @@ function setBusy(btn,on){
     });
     sel.addEventListener('change',sync);   // programmatic .value = ... + change
     sync();
+
+    // one-line format description under the select, from option[data-desc]
+    var desc=sel.closest('.field')&&sel.closest('.field').querySelector('.fmt-desc');
+    function syncDesc(){
+      if(!desc) return;
+      var opt=sel.options[sel.selectedIndex];
+      desc.textContent=(opt&&opt.dataset.desc)||'';
+    }
+    sel.addEventListener('change',syncDesc);
+    syncDesc();
   }
   document.addEventListener('DOMContentLoaded',function(){
     document.querySelectorAll('select').forEach(setup);
@@ -197,7 +219,11 @@ function setBusy(btn,on){
     document.getElementById('rb-api').checked=name==='api';
     tabs.forEach(function(t){
       var btn=document.getElementById('tab-'+t);
-      if(btn) btn.classList.toggle('active',t===name);
+      if(btn){
+        btn.classList.toggle('active',t===name);
+        btn.setAttribute('aria-selected',t===name?'true':'false');
+        btn.tabIndex=t===name?0:-1;
+      }
     });
     // fade in main content
     var main=document.getElementById('main');
@@ -218,8 +244,26 @@ function setBusy(btn,on){
       switchTab(name);
       history.pushState({tab:name},'', '/'+name);
     });
+    a.addEventListener('keydown',function(e){
+      var i=tabs.indexOf(this.id.replace('tab-',''));
+      var next=i;
+      if(e.key==='ArrowRight') next=(i+1)%tabs.length;
+      else if(e.key==='ArrowLeft') next=(i+tabs.length-1)%tabs.length;
+      else if(e.key==='Home') next=0;
+      else if(e.key==='End') next=tabs.length-1;
+      else return;
+      e.preventDefault();
+      var name=tabs[next];
+      switchTab(name);
+      history.pushState({tab:name},'', '/'+name);
+      document.getElementById('tab-'+name).focus();
+    });
   });
-  window.addEventListener('popstate',function(){switchTab(tabFromPath())});
+  window.addEventListener('popstate',function(){
+    switchTab(tabFromPath());
+    var active=document.querySelector('.tab.active');
+    if(active) active.focus();
+  });
 })();
 
 /* ── drag & drop ── */
@@ -245,6 +289,8 @@ function setBusy(btn,on){
 /* ── CONVERT tab ── */
 function showServerError(msg){
   var titleEl=document.getElementById('serversTitle');
+  titleEl.classList.add('error-text');
+  titleEl.setAttribute('role','alert');
   titleEl.textContent=msg;
   var section=document.getElementById('convertServersSection');
   section.style.display='block';
@@ -314,6 +360,8 @@ async function convertLinks(){
   if(servers.length) serversSection.style.display='block';
   else serversSection.style.display='none';
 
+  document.getElementById('serversTitle').classList.remove('error-text');
+  document.getElementById('serversTitle').setAttribute('role','status');
   document.getElementById('serversTitle').textContent='servers ('+d.nodes+')';
 }
 
@@ -459,20 +507,28 @@ function copyAllServers(btn){
 
 /* ── DECRYPT tab ── */
 async function decryptLink(){
+  var btn=document.getElementById('decryptBtn');
+  if(btn.getAttribute('aria-busy')==='true') return;
   var input=document.getElementById('decryptInput').value.trim();
   if(!input){showResult('decryptResult','Enter link',false);return}
+  setBusy(btn,true);
   try{
     var d=await apiPost('/api/happ/decrypt',{url:input});
     showResult('decryptResult',d.decryptedUrl,true);
   }catch(e){showResult('decryptResult','Error: '+e.message,false)}
+  finally{setBusy(btn,false)}
 }
 async function decryptText(){
+  var btn=document.querySelector('#content-decrypt .btn-tonal');
+  if(btn&&btn.getAttribute('aria-busy')==='true') return;
   var input=document.getElementById('decryptInput').value.trim();
   if(!input){showResult('decryptResult','Enter text',false);return}
+  if(btn) setBusy(btn,true);
   try{
     var d=await apiPost('/api/happ/decrypt-text',{text:input});
     showResult('decryptResult',d.text,d.decrypted);
   }catch(e){showResult('decryptResult','Error: '+e.message,false)}
+  finally{if(btn) setBusy(btn,false)}
 }
 function clearDecrypt(){
   document.getElementById('decryptInput').value='';
@@ -481,8 +537,14 @@ function clearDecrypt(){
 
 /* ── PROXY tab ── */
 async function proxyFetch(){
+  var btn=document.getElementById('proxyBtn');
+  if(btn.getAttribute('aria-busy')==='true') return;
   var url=document.getElementById('proxyUrl').value.trim();
   if(!url){showResult('proxyResult','Enter subscription URL',false);return}
+  if(!/^https?:\/\//i.test(url)){
+    showResult('proxyResult','Subscription URL must start with http:// or https:// — got "'+url.slice(0,40)+'"',false);
+    return;
+  }
   var parts=[];
   var fields=['proxyVer','proxyModel','proxyUa','proxyLocale','proxyHwid'];
   var vals=['ver=','model=','ua=','locale=','hwid='];
@@ -498,20 +560,29 @@ async function proxyFetch(){
   var paramsStr=parts.join(',');
   var fullUrl=host+'/p/'+paramsStr+'/'+url;
   if(format!=='as_is') fullUrl+='?format='+format;
-  var urlHtml='<label>URL for app</label><div class="url-box"><a href="'+fullUrl+'" target="_blank">'+fullUrl+'</a></div>';
-  urlHtml+='<button class="copy-btn" onclick="copyText(\''+fullUrl+'\',this)">COPY</button> ';
-  urlHtml+='<a href="'+fullUrl+'" target="_blank"><button class="copy-btn">OPEN</button></a>';
-  urlHtml+=' <button class="copy-btn" onclick="proxyQR()">QR</button>';
-  urlHtml+=' <div id="proxyQRCode" style="margin-top:0.5rem"></div>';
-  showResult('proxyResult',urlHtml,true,true);
+  var enc=encodeURIComponent(fullUrl);
+  var href=escUrl(fullUrl);
+  var html='<label>URL for app</label><div class="url-box"><a href="'+href+'" target="_blank" rel="noopener">'+esc(fullUrl)+'</a></div>'
+    +'<button class="copy-btn" type="button" data-url="'+enc+'" aria-label="Copy proxy URL">COPY</button> '
+    +'<a class="copy-btn link-btn open-btn" href="'+href+'" target="_blank" rel="noopener">OPEN</a> '
+    +'<button class="copy-btn qr-btn" type="button" onclick="proxyQR()">QR</button>'
+    +' <div id="proxyQRCode" style="margin-top:0.5rem"></div>';
+  showResult('proxyResult',html,true,true);
+  setBusy(btn,true);
   try{
     var r=await fetch('/p/'+paramsStr+'/'+url+(format!=='as_is'?'?format='+format:''));
     var text=await r.text();
-    if(text.length>0){
-      var preview='<div class="preview"><strong>Preview:</strong><br>'+text.substring(0,800)+(text.length>800?'... ('+text.length+' bytes)':'')+'</div>';
+    if(r.ok&&text.length>0){
+      var preview='<div class="preview"><strong>Preview:</strong><br>'+esc(text.substring(0,800))+(text.length>800?'... ('+text.length+' bytes)':'')+'</div>';
       document.getElementById('proxyResultContent').insertAdjacentHTML('beforeend', preview);
+    }else if(!r.ok){
+      document.getElementById('proxyResultContent').insertAdjacentHTML('beforeend',
+        '<div class="preview fetch-error"><strong>Fetch failed:</strong> upstream returned '+r.status+' — check the subscription URL.</div>');
     }
-  }catch(e){/* ignore */}
+  }catch(e){
+    document.getElementById('proxyResultContent').insertAdjacentHTML('beforeend',
+      '<div class="preview fetch-error"><strong>Fetch failed:</strong> '+esc(e.message)+' — check the subscription URL and your connection.</div>');
+  }finally{setBusy(btn,false)}
 }
 
 function proxyQR(){
@@ -523,7 +594,7 @@ function proxyQR(){
   container.innerHTML='';
   if(typeof QRCode==='undefined'){
     var s=document.createElement('script');
-    s.src='https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js';
+    s.src='/static/qrcode.min.js';
     s.onload=function(){new QRCode(container,{text:url.href,width:180,height:180})};
     document.head.appendChild(s);
   }else new QRCode(container,{text:url.href,width:180,height:180});

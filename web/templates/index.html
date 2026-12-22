@@ -9,7 +9,9 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><text y='28' font-size='28'>⚡</text></svg>">
 <link rel="preload" href="/static/fonts/onest-300_800-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/static/fonts/onest-300_800-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/static/style.css?v=7">
+<link rel="preload" href="/static/fonts/unbounded-400_900-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/static/fonts/unbounded-400_900-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/static/style.css?v=11">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -22,6 +24,9 @@
 <symbol id="i-swap_horiz" viewBox="0 0 24 24"><path d="m7 20l-5-5l5-5l1.4 1.425L5.825 14H13v2H5.825L8.4 18.575zm10-6l-1.4-1.425L18.175 10H11V8h7.175L15.6 5.425L17 4l5 5z"/></symbol>
 <symbol id="i-download" viewBox="0 0 24 24"><path d="m12 16l-5-5l1.4-1.45l2.6 2.6V4h2v8.15l2.6-2.6L17 11zm-6 4q-.825 0-1.412-.587T4 18v-3h2v3h12v-3h2v3q0 .825-.587 1.413T18 20z"/></symbol>
 <symbol id="i-arrow_drop_down" viewBox="0 0 24 24"><path d="m12 15l-5-5h10z"/></symbol>
+<symbol id="i-sun" viewBox="0 0 24 24"><path d="M12 15.5q1.45 0 2.475-1.025T15.5 12t-1.025-2.475T12 8.5t-2.475 1.025T8.5 12t1.025 2.475T12 15.5m0 2.5q-2.5 0-4.25-1.75T6 12 4.25 7.75 6 5.5t4.25-1.75T15 5.5t1.75 4.25T18.5 14q0 2.5-1.75 4.25T12 20m0 2q3.35 0 5.675-2.325T20 12t-2.325-5.675T12 4Q8.65 4 6.325 6.325T4 12t2.325 5.675T12 22m0-2z"/></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24"><path d="M12.65 18A7.5 7.5 0 0 1 8.7 4.85Q9.28 4.74 9.85 4.72 13.04 4.63 15.2 6.8 17.26 8.86 17.26 12 17.26 15.14 15.2 17.2 13.04 19.26 9.85 19.37A7 7 0 0 1 8.7 19.15Q12.44 18.77 14.22 16 15.73 13.69 15.73 9.69 15.73 5.68 14.21 3.37 12.44.66 8.7.28 4.45-.16 1.5 2.79A6.99 6.99 0 0 0 1.5 19.21Q4.45 22.16 8.7 21.72 12.44 21.34 14.22 18.63 16 15.92 16 12 16 8.08 14.22 5.37A7.5 7.5 0 0 0 12.65 18Z"/></symbol>
+<symbol id="i-open" viewBox="0 0 24 24"><path d="M14 3h7v7h-2V7.4l-6.3 6.3L13.4 11 17 7.6 15.6 6.2 14 7.8V3Zm5 18H5V5h5.8L9 7H5v14h14v-5.8l-1 2H19Z"/></symbol>
 <symbol id="i-error" viewBox="0 0 24 24"><path d="M12.713 16.713Q13 16.425 13 16t-.288-.712T12 15t-.712.288T11 16t.288.713T12 17t.713-.288M11 13h2V7h-2zm1 9q-2.075 0-3.9-.788t-3.175-2.137T2.788 15.9T2 12t.788-3.9t2.137-3.175T8.1 2.788T12 2t3.9.788t3.175 2.137T21.213 8.1T22 12t-.788 3.9t-2.137 3.175t-3.175 2.138T12 22m0-2q3.35 0 5.675-2.325T20 12t-2.325-5.675T12 4T6.325 6.325T4 12t2.325 5.675T12 20m0-8"/></symbol>
 </svg>
 
@@ -31,9 +36,12 @@
   <a class="brand" href="/"><i>◆</i>VTK</a>
   <div class="topbar-right">
     <a class="tb-btn" href="https://github.com/aneek0/vtk" target="_blank" rel="noopener">
-      <span class="tb-tx">GitHub</span><span aria-hidden="true">↗</span>
+      <span class="tb-tx">GitHub</span><svg class="mi mi-open" aria-hidden="true"><use href="#i-open"/></svg>
     </a>
-    <button id="themeToggle" class="tb-btn round" title="Toggle theme" aria-label="Toggle theme">☀</button>
+    <button id="themeToggle" class="tb-btn round" title="Toggle theme" aria-label="Toggle theme">
+      <svg class="mi mi-sun" aria-hidden="true"><use href="#i-sun"/></svg>
+      <svg class="mi mi-moon" aria-hidden="true"><use href="#i-moon"/></svg>
+    </button>
   </div>
 </div>
 
@@ -43,27 +51,30 @@
 <input type="radio" name="tab" id="rb-api"{{ ' checked' if tab == 'api' else '' }}>
 
 <div class="page">
-  <header class="hero">
+  <header class="hero{{ ' hero-compact' if tab not in ('convert',) else '' }}">
     <h1 class="hero-title">VTK<em>.</em></h1>
+    {% if tab == 'convert' %}
     <p class="hero-sub">Convert, decrypt and proxy subscriptions. Paste links, a subscription URL or a config — get sing-box, mihomo, FlClash, Xray or plain-text output.</p>
     <div class="hero-chips">
       <span class="chip">vless</span><span class="chip">vmess</span><span class="chip">trojan</span>
       <span class="chip">ss</span><span class="chip">hysteria2</span><span class="chip">socks</span>
       <span class="chip">happ://</span><span class="chip">incy://</span>
     </div>
+    {% endif %}
   </header>
 
-  <nav class="tabs">
-    <a href="/convert" class="tab tab-btn" id="tab-convert">Convert</a>
-    <a href="/proxy" class="tab tab-btn" id="tab-proxy">Proxy</a>
-    <a href="/decrypt" class="tab tab-btn" id="tab-decrypt">Decrypt</a>
-    <a href="/api" class="tab tab-btn" id="tab-api">API</a>
+  <nav class="tabs" role="tablist" aria-label="Sections">
+    <a href="/convert" role="tab" class="tab tab-btn" id="tab-convert" aria-controls="content-convert" aria-selected="false" tabindex="0">Convert</a>
+    <a href="/proxy" role="tab" class="tab tab-btn" id="tab-proxy" aria-controls="content-proxy" aria-selected="false" tabindex="-1">Proxy</a>
+    <a href="/decrypt" role="tab" class="tab tab-btn" id="tab-decrypt" aria-controls="content-decrypt" aria-selected="false" tabindex="-1">Decrypt</a>
+    <a href="/api" role="tab" class="tab tab-btn" id="tab-api" aria-controls="content-api" aria-selected="false" tabindex="-1">API</a>
   </nav>
 
   <main id="main">
   <!-- CONVERT TAB -->
-  <section class="tab-content" id="content-convert">
+  <section class="tab-content" id="content-convert" role="tabpanel" aria-labelledby="tab-convert" tabindex="0">
     <div class="panel">
+      <form onsubmit="event.preventDefault();convertLinks()">
       <div class="field">
         <label for="convertInput">Links / subscription / config</label>
         <textarea id="convertInput" placeholder="vless://… vmess://… trojan://…&#10;https://sub.url …  happ://crypt*…&#10;(several links — one per line)"></textarea>
@@ -75,9 +86,10 @@
           <label for="convertFormat">Format</label>
           <select id="convertFormat">
             {% for fmt in formats %}
-            <option value="{{ fmt.fmt.value }}"{% if fmt.fmt.value == default_format %} selected{% endif %}>{{ fmt.label }}</option>
+            <option value="{{ fmt.fmt.value }}"{% if fmt.fmt.value == default_format %} selected{% endif %} data-desc="{{ fmt.desc }}">{{ fmt.label }}</option>
             {% endfor %}
           </select>
+          <span class="hint fmt-desc" aria-live="polite"></span>
         </div>
         <div class="field">
           <label for="tagPrefix">Tag prefix</label>
@@ -114,12 +126,12 @@
             <div class="field"><label for="convertLocale">Locale</label><input type="text" id="convertLocale" placeholder="ru_RU"></div>
           </div>
           <div class="actions">
-            <button class="btn-tonal" onclick="randomizeConvert()">Randomize</button>
+            <button class="btn-tonal" type="button" onclick="randomizeConvert()">Randomize</button>
           </div>
         </div>
       </details>
       <div class="actions">
-        <button class="btn-filled" id="convertBtn" onclick="convertLinks()">
+        <button class="btn-filled" id="convertBtn">
           <svg class="loader" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" pathLength="100"/></svg>
           <span class="btn-tx">Convert</span>
         </button>
@@ -128,7 +140,7 @@
 
       <div id="convertHeadersSection" class="card" style="display:none">
         <div class="card-body" style="padding-top:16px">
-          <div class="subhead">Subscription headers</div>
+          <h2 class="subhead">Subscription headers</h2>
           <div id="convertHeaders" class="sub-headers-grid"></div>
         </div>
       </div>
@@ -136,7 +148,7 @@
       <details id="convertBodySection" class="card" style="display:none">
         <summary>Decoded body<svg class="mi chev"><use href="#i-arrow_drop_down"/></svg></summary>
         <div class="card-body">
-          <button class="copy-btn" onclick="copyResult('convertBodyContent')">COPY</button>
+          <button class="copy-btn" type="button" onclick="copyResult('convertBodyContent')">COPY</button>
           <pre id="convertBodyContent" class="preview"></pre>
         </div>
       </details>
@@ -144,79 +156,101 @@
       <div id="convertServersSection" class="card" style="display:none">
         <div class="card-body" style="padding-top:16px">
           <div class="toggle-row">
-            <span class="subhead" id="serversTitle">Servers</span>
-            <button class="copy-btn" onclick="copyAllServers(this)">COPY ALL</button>
+            <h2 class="subhead" id="serversTitle" aria-live="polite">Servers</h2>
+            <button class="copy-btn" type="button" onclick="copyAllServers(this)">COPY ALL</button>
           </div>
           <div id="serverFilters" class="proto-filters" style="display:none"></div>
           <div id="convertServers" class="servers-list"></div>
         </div>
       </div>
+      </form>
 
     </div>
   </section>
 
   <!-- PROXY TAB -->
-  <section class="tab-content" id="content-proxy">
+  <section class="tab-content" id="content-proxy" role="tabpanel" aria-labelledby="tab-proxy" tabindex="0">
     <div class="panel">
+      <form novalidate onsubmit="event.preventDefault();proxyFetch()">
       <div class="field">
         <label for="proxyUrl">Subscription URL</label>
-        <input type="text" id="proxyUrl" placeholder="https://sub.example.com/...">
+        <input type="url" inputmode="url" id="proxyUrl" placeholder="https://sub.example.com/...">
       </div>
-      <div class="grid2">
-        <div class="field"><label for="proxyUa">User-Agent</label><input type="text" id="proxyUa" placeholder="Happ/3.24.1"></div>
-        <div class="field"><label for="proxyHwid">HWID</label><input type="text" id="proxyHwid" placeholder="device-id"></div>
-        <div class="field"><label for="proxyOs">OS</label>
-          <select id="proxyOs"><option>android</option><option>ios</option></select>
+      <details class="card">
+        <summary><svg class="mi"><use href="#i-swap_horiz"/></svg>Device headers<svg class="mi chev"><use href="#i-arrow_drop_down"/></svg></summary>
+        <div class="card-body">
+          <p class="hint">Optional — sent as device headers with the subscription request; blank fields are omitted. Randomize fills a plausible device.</p>
+          <div class="grid2">
+            <div class="field"><label for="proxyUa">User-Agent</label><input type="text" id="proxyUa" placeholder="Happ/3.24.1"></div>
+            <div class="field"><label for="proxyHwid">HWID</label><input type="text" id="proxyHwid" placeholder="device-id"></div>
+            <div class="field"><label for="proxyOs">OS</label>
+              <select id="proxyOs"><option>android</option><option>ios</option></select>
+            </div>
+            <div class="field"><label for="proxyVer">Version</label><input type="text" id="proxyVer" placeholder="3.24.1"></div>
+            <div class="field"><label for="proxyModel">Model</label><input type="text" id="proxyModel" placeholder="Pixel 8"></div>
+            <div class="field"><label for="proxyLocale">Locale</label><input type="text" id="proxyLocale" placeholder="ru_RU"></div>
+          </div>
+          <div class="actions">
+            <button class="btn-tonal" type="button" onclick="randomizeProxy()">Randomize</button>
+          </div>
         </div>
-        <div class="field"><label for="proxyVer">Version</label><input type="text" id="proxyVer" placeholder="3.24.1"></div>
-        <div class="field"><label for="proxyModel">Model</label><input type="text" id="proxyModel" placeholder="Pixel 8"></div>
-        <div class="field"><label for="proxyLocale">Locale</label><input type="text" id="proxyLocale" placeholder="ru_RU"></div>
-      </div>
+      </details>
       <div class="field">
         <label for="proxyFormat">Output format</label>
         <select id="proxyFormat">
           <option value="as_is">as-is (raw)</option>
           {% for fmt in formats %}
-          <option value="{{ fmt.fmt.value }}">{{ fmt.label }}</option>
+          <option value="{{ fmt.fmt.value }}" data-desc="{{ fmt.desc }}">{{ fmt.label }}</option>
           {% endfor %}
           <option value="base64">base64</option>
         </select>
+        <span class="hint fmt-desc" aria-live="polite"></span>
       </div>
       <div class="actions">
-        <button class="btn-filled" onclick="proxyFetch()">Build proxy URL</button>
-        <button class="btn-tonal" onclick="randomizeProxy()">Randomize</button>
+        <button class="btn-filled" id="proxyBtn">
+          <svg class="loader" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" pathLength="100"/></svg>
+          <span class="btn-tx">Build proxy URL</span>
+        </button>
       </div>
+      <p class="hint">Building makes VTK fetch the subscription with the device headers above and preview the response. The subscription URL is sent only to VTK.</p>
       <div id="proxyResult" class="result-box">
         <div id="proxyResultContent" class="result-content success"></div>
       </div>
+      </form>
     </div>
   </section>
 
   <!-- DECRYPT TAB -->
-  <section class="tab-content" id="content-decrypt">
+  <section class="tab-content" id="content-decrypt" role="tabpanel" aria-labelledby="tab-decrypt" tabindex="0">
     <div class="panel">
+      <form onsubmit="event.preventDefault();decryptLink()">
       <div class="field">
-        <label for="decryptInput">happ:// link or text with links</label>
-        <textarea id="decryptInput" placeholder="happ://crypt5/..." rows="3"></textarea>
+        <label for="decryptInput">happ:// or incy:// link, or text with links</label>
+        <textarea id="decryptInput" placeholder="happ://crypt5/...&#10;incy://crypt/..." rows="3"></textarea>
       </div>
       <div class="actions">
-        <button class="btn-filled" onclick="decryptLink()">Decrypt URL</button>
-        <button class="btn-tonal" onclick="decryptText()">Decrypt text</button>
-        <button class="btn-outlined" onclick="clearDecrypt()">Clear</button>
+        <button class="btn-filled" id="decryptBtn">
+          <svg class="loader" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" pathLength="100"/></svg>
+          <span class="btn-tx">Decrypt URL</span>
+        </button>
+        <button class="btn-outlined" type="button" onclick="decryptText()">Decrypt text</button>
+        <button class="btn-outlined" type="button" onclick="clearDecrypt()">Clear</button>
       </div>
+      <p class="hint">URL decrypts one link; text scans a whole blob. Both happ:// and incy:// are decrypted offline.</p>
       <div id="decryptResult" class="result-box">
         <div class="result-shell">
           <div id="decryptResultContent" class="result-content success"></div>
-          <button class="copy-btn" onclick="copyResult('decryptResultContent')">COPY</button>
+          <button class="copy-btn" type="button" onclick="copyResult('decryptResultContent')">COPY</button>
         </div>
       </div>
+      </form>
     </div>
   </section>
 
   <!-- API TAB -->
-  <section class="tab-content" id="content-api">
+  <section class="tab-content" id="content-api" role="tabpanel" aria-labelledby="tab-api" tabindex="0">
     <div class="panel">
-      <div class="panel-head"><svg class="mi"><use href="#i-swap_horiz"/></svg>Converter API</div>
+      <h2 class="panel-head"><svg class="mi"><use href="#i-swap_horiz"/></svg>Converter API</h2>
       <div class="api-list">
         <div class="api-item">
           <code>POST /api/convert</code>
@@ -238,7 +272,7 @@
         </div>
       </div>
 
-      <div class="subhead">Rate limiting</div>
+      <h3 class="subhead">Rate limiting</h3>
       <div class="api-item">
         <p><strong>10 req/min</strong> per IP for all endpoints.<br>
         Overlimit → <code>HTTP 429 {"error":"rate limit exceeded"}</code>. A <code>Retry-After</code> header is set.</p>
@@ -254,6 +288,6 @@
   </footer>
 </div>
 
-<script src="/static/app.js?v=7"></script>
+<script src="/static/app.js?v=11"></script>
 </body>
 </html>

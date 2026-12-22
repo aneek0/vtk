@@ -22,19 +22,25 @@ class FormatSpec:
     fmt: Format
     label: str                              # human label for menus and <option>
     extension: str                          # download extension, no dot
+    desc: str = ""                          # one-line "what is this for" for menus
     default_for: tuple[InputKind, ...] = ()  # kinds this format may be default for
 
 
 # UI order: config formats first, plain text last.
 FORMATS: tuple[FormatSpec, ...] = (
     FormatSpec(Format.SINGBOX, "sing-box JSON", "json",
+               "outbounds JSON for sing-box and V2Ray-family clients",
                (InputKind.SUB, InputKind.LINK, InputKind.CONFIG)),
     FormatSpec(Format.MIHOMO, "mihomo YAML", "yaml",
+               "proxies YAML for mihomo / Clash Meta clients",
                (InputKind.SUB, InputKind.LINK)),
     FormatSpec(Format.FLCLASH, "FlClash YAML", "yaml",
+               "full FlClash profile: proxies, groups and rules",
                (InputKind.SUB, InputKind.LINK)),
-    FormatSpec(Format.XRAY, "X-Ray JSON", "json"),
+    FormatSpec(Format.XRAY, "X-Ray JSON", "json",
+               "config JSON for Xray-core"),
     FormatSpec(Format.TXT, "Plain text", "txt",
+               "one share link per line, nothing else",
                (InputKind.SUB, InputKind.LINK, InputKind.CONFIG)),
 )
 
